@@ -1,0 +1,128 @@
+{
+  "name": "Unity_Synthetic_Data_Experiment_1",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "https://docs.google.com/document/d/1xLrJpgqPc1p76WwJL3mZ9r0oPg8_m9-T0LGsGle-HnA/edit?tab=t.0"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        -192,
+        -176
+      ],
+      "id": "4d6ceee3-3eac-47fe-a1ec-d52fb779ce5f",
+      "name": "Get a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "fGxLxJQeR4ajiDIz",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "bd405c6e-8f95-4533-908b-f97134d63bfb",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -400,
+        -176
+      ],
+      "id": "90aaeb53-159d-453e-a48e-3e44cd10eace",
+      "name": "Webhook",
+      "webhookId": "bd405c6e-8f95-4533-908b-f97134d63bfb"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.stdout }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        352,
+        -176
+      ],
+      "id": "b0ded1e8-d561-44da-bcb9-c3497af137fe",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "command": "=read -r -d '' PROMPT << 'EOF'\nEres una API estricta de extracción de datos. Tu ÚNICA función es leer el Documento, encontrar la categoría del Tag, y devolver un objeto JSON válido. \nREGLA CRÍTICA: NO escribas saludos, NO des explicaciones, NO uses formato markdown (como ```json), NO escribas texto antes ni después. Solo devuelve el JSON puro empezando con { y terminando con }.\n\nTag: {{ $('Webhook').item.json.body.tagID }}\n\nDocumento:\n{{ $json.content }}\n\nFormato exacto requerido:\n{\"place\": \"LUGAR_AQUI\", \"instructions\": \"PROCEDIMIENTO_AQUI\"}\nEOF\n\ngemini \"$PROMPT\"\n"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -160
+      ],
+      "id": "819a8291-ddc3-464d-aff5-b4717bdaa8f2",
+      "name": "Execute a command",
+      "credentials": {
+        "sshPassword": {
+          "id": "CpcWBTCtSvmGKZcb",
+          "name": "SSH Password account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get a document": {
+      "main": [
+        [
+          {
+            "node": "Execute a command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        []
+      ]
+    },
+    "Execute a command": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "0f648766-2a2e-4e11-a38c-145b785815ff",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4767369ad5ef14a24e539ed3ce24a552b8b00d7c11bb8ad19b091d3810e45101"
+  },
+  "id": "B_3Zr3Wy3nseiXFtlgD99",
+  "tags": []
+}
